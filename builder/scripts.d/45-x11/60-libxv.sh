@@ -4,6 +4,7 @@ SCRIPT_REPO="https://gitlab.freedesktop.org/xorg/lib/libxv.git"
 SCRIPT_COMMIT="f315ec50fcad9bdbaed46c3e78dc5e7fe209f933"
 
 ffbuild_enabled() {
+    [[ $TARGET == linuxs390x ]] && return -1
     [[ $TARGET != linux* ]] && return -1
     return 0
 }
@@ -22,7 +23,7 @@ ffbuild_dockerbuild() {
         --without-lint
     )
 
-    if [[ $TARGET == linuxarm64 ]]; then
+    if [[ $TARGET != linux64 ]]; then
         myconf+=(
             --disable-malloc0returnsnull
         )

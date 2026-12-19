@@ -12,7 +12,7 @@ ffbuild_enabled() {
 }
 
 ffbuild_dockerbuild() {
-    git-mini-clone "$SCRIPT_REPO" "$SCRIPT_COMMIT_PINNED" fftw3f
+    git-mini-clone "$SCRIPT_REPO" "$SCRIPT_COMMIT" fftw3f
     cd fftw3f
 
     local myconf=(
@@ -33,7 +33,7 @@ ffbuild_dockerbuild() {
         myconf+=(
             --enable-neon
         )
-    else
+    elif [[ $TARGET == linux64 || $TARGET == win* ]]; then
         myconf+=(
             --enable-sse2
             --enable-avx

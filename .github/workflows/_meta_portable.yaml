@@ -27,7 +27,7 @@ jobs:
     name: 'Build Portable FFmpeg'
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         arch: ${{fromJson(inputs.architectures)}}
   
@@ -46,7 +46,7 @@ jobs:
           haskell: true
           large-packages: true
           docker-images: true
-          swap-storage: true
+          swap-storage: false
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -99,7 +99,6 @@ jobs:
           upload_url: ${{ github.event.release.upload_url }}
           overwrite: true
           asset_path: |
-            ./artifact/**/*.zip
             ./artifact/**/*.tar.xz
 
       - name: Upload release archive to repo.jellyfin.org

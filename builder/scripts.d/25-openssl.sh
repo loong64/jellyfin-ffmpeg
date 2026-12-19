@@ -50,6 +50,24 @@ ffbuild_dockerbuild() {
             --cross-compile-prefix="$FFBUILD_CROSS_PREFIX"
             linux-aarch64
         )
+    elif [[ $TARGET == linuxppc64le ]]; then
+        myconf+=(
+            --openssldir=/etc/ssl
+            --cross-compile-prefix="$FFBUILD_CROSS_PREFIX"
+            linux-ppc64le
+        )
+    elif [[ $TARGET == linuxs390x ]]; then
+        myconf+=(
+            --openssldir=/etc/ssl
+            --cross-compile-prefix="$FFBUILD_CROSS_PREFIX"
+            linux64-s390x
+        )
+    elif [[ $TARGET == linuxriscv64 ]]; then
+        myconf+=(
+            --openssldir=/etc/ssl
+            --cross-compile-prefix="$FFBUILD_CROSS_PREFIX"
+            linux64-riscv64
+        )
     elif [[ $TARGET == mac* ]]; then
         if [ "$MACOS_BUILDER_CPU_ARCH" = "arm64" ] && [ "$TARGET" = "mac64" ]; then
             myconf+=(

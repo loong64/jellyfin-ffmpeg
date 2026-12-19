@@ -4,6 +4,7 @@ SCRIPT_REPO="https://github.com/intel/libva.git"
 SCRIPT_COMMIT="710eb465c6277ee2cac3e6948767b01eebe7e77a"
 
 ffbuild_enabled() {
+    [[ $TARGET == linuxs390x ]] && return -1
     [[ $TARGET != linux* ]] && return -1
     return 0
 }
@@ -46,6 +47,28 @@ ffbuild_dockerbuild() {
             --default-library=shared
             --sysconfdir="/etc"
             -Ddriverdir="/usr/lib/aarch64-linux-gnu/dri"
+            -Ddisable_drm=false
+            -Dwith_x11=yes
+            -Dwith_glx=no
+            -Dwith_wayland=no
+        )
+    elif [[ $TARGET == linuxppc64le ]]; then
+        myconf+=(
+            --cross-file=/cross.meson
+            --default-library=shared
+            --sysconfdir="/etc"
+            -Ddriverdir="/usr/lib/powerpc64le-linux-gnu/dri"
+            -Ddisable_drm=false
+            -Dwith_x11=yes
+            -Dwith_glx=no
+            -Dwith_wayland=no
+        )
+    elif [[ $TARGET == linuxriscv64 ]]; then
+        myconf+=(
+            --cross-file=/cross.meson
+            --default-library=shared
+            --sysconfdir="/etc"
+            -Ddriverdir="/usr/lib/riscv64-linux-gnu/dri"
             -Ddisable_drm=false
             -Dwith_x11=yes
             -Dwith_glx=no

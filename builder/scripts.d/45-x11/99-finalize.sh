@@ -3,6 +3,7 @@
 SCRIPT_SKIP="1"
 
 ffbuild_enabled() {
+    [[ $TARGET == linuxs390x ]] && return -1
     [[ $TARGET != linux* ]] && return -1
     return 0
 }

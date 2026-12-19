@@ -4,6 +4,7 @@ SCRIPT_REPO="https://chromium.googlesource.com/webm/libvpx"
 SCRIPT_COMMIT="1024874c5919305883187e2953de8fcb4c3d7fa6"
 
 ffbuild_enabled() {
+    [[ $TARGET == linuxriscv64 || $TARGET == linuxs390x ]] && return -1
     return 0
 }
 
@@ -41,6 +42,11 @@ ffbuild_dockerbuild() {
     elif [[ $TARGET == linuxarm64 ]]; then
         myconf+=(
             --target=arm64-linux-gcc
+        )
+        export CROSS="$FFBUILD_CROSS_PREFIX"
+    elif [[ $TARGET == linuxppc64le ]]; then
+        myconf+=(
+            --target=ppc64le-linux-gcc
         )
         export CROSS="$FFBUILD_CROSS_PREFIX"
     elif [[ $TARGET == mac* ]]; then

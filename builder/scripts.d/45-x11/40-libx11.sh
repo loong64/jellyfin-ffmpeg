@@ -4,6 +4,7 @@ SCRIPT_REPO="https://gitlab.freedesktop.org/xorg/lib/libx11.git"
 SCRIPT_COMMIT="b10abf6b99d5acf846c26f305f1a14a86360a96c"
 
 ffbuild_enabled() {
+    [[ $TARGET == linuxs390x ]] && return -1
     [[ $TARGET != linux* ]] && return -1
     return 0
 }
@@ -27,7 +28,7 @@ ffbuild_dockerbuild() {
         --enable-ipv6
     )
 
-    if [[ $TARGET == linuxarm64 ]]; then
+    if [[ $TARGET != linux64 ]]; then
         myconf+=(
             --disable-malloc0returnsnull
         )

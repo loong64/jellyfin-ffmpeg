@@ -32,6 +32,9 @@ Available targets:
 * `win64` (x86_64 Windows, windows>=7)
 * `linux64` (x86_64 Linux, glibc>=2.28, linux>=4.18)
 * `linuxarm64` (arm64 (aarch64) Linux, glibc>=2.28, linux>=4.18)
+* `linuxppc64le` (ppc64le (powerpc64le) Linux, glibc>=2.32, linux>=4.18)
+* `linuxs390x` (s390x Linux, glibc>=2.28, linux>=4.18)
+* `linuxriscv64` (riscv64 Linux, glibc>=2.28, linux>=4.18)
 
 Available variants:
 * `gpl` Includes all dependencies, even those that require full GPL instead of just LGPL.

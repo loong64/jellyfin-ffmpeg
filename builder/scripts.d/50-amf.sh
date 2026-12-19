@@ -4,8 +4,7 @@ SCRIPT_REPO="https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git"
 SCRIPT_COMMIT="eadd00804d5f7e5cd8c85d540073198312870776"
 
 ffbuild_enabled() {
-    [[ $TARGET == mac* ]] && return -1
-    [[ $TARGET == *arm64 ]] && return -1
+    [[ $TARGET != linux64 && $TARGET != win* ]] && return -1
     return 0
 }
 
@@ -22,7 +21,6 @@ ffbuild_configure() {
 }
 
 ffbuild_unconfigure() {
-    [[ $TARGET == mac* ]] && return 0
-    [[ $TARGET == *arm64 ]] && return 0
+    [[ $TARGET != linux64 && $TARGET != win* ]] && return 0
     echo --disable-amf
 }

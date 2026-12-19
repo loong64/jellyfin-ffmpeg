@@ -4,6 +4,7 @@ SCRIPT_REPO="https://gitlab.freedesktop.org/xorg/lib/libpciaccess.git"
 SCRIPT_COMMIT="38e6f15f839fba2c49982e7ad61cde681fd5d4d6"
 
 ffbuild_enabled() {
+    [[ $TARGET == linuxs390x ]] && return -1
     [[ $TARGET != linux* ]] && return -1
     return 0
 }

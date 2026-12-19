@@ -4,6 +4,7 @@ SCRIPT_REPO="https://gitlab.freedesktop.org/glvnd/libglvnd.git"
 SCRIPT_COMMIT="c046a760d845416e98ac4128757b2b356c47fdaa"
 
 ffbuild_enabled() {
+    [[ $TARGET == linuxs390x ]] && return -1
     [[ $TARGET != linux* ]] && return -1
     return 0
 }
@@ -14,11 +15,14 @@ ffbuild_dockerbuild() {
 
     mkdir build && cd build
 
+    local asm=enabled
+    [[ $TARGET == linuxriscv64 ]] && asm=disabled
+
     local myconf=(
         --prefix="$FFBUILD_PREFIX"
         --buildtype=release
         --default-library=static
-        -Dasm=enabled
+        "-Dasm=$asm"
         -Dx11=enabled
         -Degl=true
         -Dglx=enabled

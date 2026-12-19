@@ -4,6 +4,7 @@ SCRIPT_REPO="https://gitlab.freedesktop.org/xorg/proto/xorgproto.git"
 SCRIPT_COMMIT="fcb7e9a1a0b593a44740d83b0babddd331fea830"
 
 ffbuild_enabled() {
+    [[ $TARGET == linuxs390x ]] && return -1
     [[ $TARGET != linux* ]] && return -1
     return 0
 }

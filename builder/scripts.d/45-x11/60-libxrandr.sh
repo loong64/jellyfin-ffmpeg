@@ -4,6 +4,7 @@ SCRIPT_REPO="https://gitlab.freedesktop.org/xorg/lib/libxrandr.git"
 SCRIPT_COMMIT="8a4ba1974bcf07057cf891128d86ae1ab5303574"
 
 ffbuild_enabled() {
+    [[ $TARGET == linuxs390x ]] && return -1
     [[ $TARGET != linux* ]] && return -1
     return 0
 }
@@ -21,7 +22,7 @@ ffbuild_dockerbuild() {
         --with-pic
     )
 
-    if [[ $TARGET == linuxarm64 ]]; then
+    if [[ $TARGET != linux64 ]]; then
         myconf+=(
             --disable-malloc0returnsnull
         )

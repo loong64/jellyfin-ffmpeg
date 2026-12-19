@@ -1,0 +1,11 @@
+--- a/configure
++++ b/configure
+@@ -5913,7 +5913,7 @@
+ elif enabled riscv; then
+ 
+     check_headers asm/hwprobe.h
+-    check_headers sys/hwprobe.h
++    check_func_headers sys/hwprobe.h __riscv_hwprobe
+ 
+     if test_cpp_condition stddef.h "__riscv_zbb"; then
+         enable fast_clz

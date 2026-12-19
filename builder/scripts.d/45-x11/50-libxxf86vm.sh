@@ -4,6 +4,7 @@ SCRIPT_REPO="https://gitlab.freedesktop.org/xorg/lib/libxxf86vm.git"
 SCRIPT_COMMIT="c76fde6bffcc87e5dd98d8196bb01a299bdc3236"
 
 ffbuild_enabled() {
+    [[ $TARGET == linuxs390x ]] && return -1
     [[ $TARGET != linux* ]] && return -1
     return 0
 }
@@ -21,7 +22,7 @@ ffbuild_dockerbuild() {
         --with-pic
     )
 
-    if [[ $TARGET == linuxarm64 ]]; then
+    if [[ $TARGET != linux64 ]]; then
         myconf+=(
             --disable-malloc0returnsnull
         )

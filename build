@@ -4,8 +4,11 @@ usage() {
     echo -e "Build Jellyfin FFMPEG deb packages"
     echo -e " $0 <release> <arch>"
     echo -e "Releases:          Arches:"
-    echo -e " * bookworm         * amd64"
+    echo -e " * trixie           * amd64"
     echo -e " * trixie           * arm64"
+    echo -e " * trixie           * ppc64el"
+    echo -e " * trixie           * s390x"
+    echo -e " * trixie           * riscv64"
     echo -e " * jammy"
     echo -e " * noble"
     echo -e " * resolute"
@@ -62,6 +65,15 @@ case ${cli_arch} in
     ;;
     'arm64')
         arch="arm64"
+    ;;
+    'ppc64le'|'ppc64el')
+        arch="ppc64el"
+    ;;
+    's390x')
+        arch="s390x"
+    ;;
+    'riscv64')
+        arch="riscv64"
     ;;
     *)
         echo "Invalid architecture."

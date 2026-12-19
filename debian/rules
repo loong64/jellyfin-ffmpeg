@@ -53,8 +53,9 @@ CONFIG := --prefix=${TARGET_DIR} \
 	--enable-libplacebo \
 	--enable-vulkan \
 	--enable-vulkan-static \
-	--enable-vaapi \
-	--enable-ffnvcodec \
+	--enable-vaapi
+
+CONFIG_CUDA := --enable-ffnvcodec \
 	--enable-cuda \
 	--enable-cuda-llvm \
 	--enable-cuvid \
@@ -71,15 +72,48 @@ CONFIG_ARM64 := --arch=arm64 \
 	--enable-rkmpp \
 	--enable-rkrga \
 
+CONFIG_PPC64EL := --arch=ppc64le \
+	--cross-prefix=/usr/bin/powerpc64le-linux-gnu- \
+	--enable-cross-compile \
+
+CONFIG_S390X := --arch=s390x \
+	--cross-prefix=/usr/bin/s390x-linux-gnu- \
+	--enable-cross-compile \
+	--enable-lto=1 \
+
+CONFIG_RISCV64 := --arch=riscv64 \
+	--cross-prefix=/usr/bin/riscv64-linux-gnu- \
+	--enable-cross-compile \
+
 HOST_ARCH := $(shell arch)
 BUILD_ARCH := ${DEB_HOST_MULTIARCH}
 ifeq ($(BUILD_ARCH),x86_64-linux-gnu)
 	# Native amd64 build
 	CONFIG += $(CONFIG_x86)
+	CONFIG += $(CONFIG_CUDA)
 endif
 ifeq ($(BUILD_ARCH),aarch64-linux-gnu)
 	# Cross-building ARM64 on AMD64
 	CONFIG += $(CONFIG_ARM64)
+	CONFIG += $(CONFIG_CUDA)
+endif
+ifeq ($(BUILD_ARCH),powerpc64le-linux-gnu)
+	# Cross-building PPC64EL on AMD64
+	CONFIG += $(CONFIG_PPC64EL)
+	CONFIG += $(CONFIG_CUDA)
+endif
+ifeq ($(BUILD_ARCH),s390x-linux-gnu)
+	# Cross-building S390X on AMD64
+	CONFIG += $(CONFIG_S390X)
+endif
+ifeq ($(BUILD_ARCH),riscv64-linux-gnu)
+	# Cross-building RISCV64 on AMD64
+	CONFIG += $(CONFIG_RISCV64)
+endif
+
+ifeq ($(BUILD_ARCH),s390x-linux-gnu)
+	# s390x cross GCC exhausts runner memory
+	export DEB_BUILD_OPTIONS := parallel=3
 endif
 
 %:

@@ -1,0 +1,13 @@
+[binaries]
+c = 's390x-ffbuild-linux-gnu-gcc'
+cpp = 's390x-ffbuild-linux-gnu-g++'
+ld = 's390x-ffbuild-linux-gnu-ld'
+ar = 's390x-ffbuild-linux-gnu-gcc-ar'
+ranlib = 's390x-ffbuild-linux-gnu-gcc-ranlib'
+strip = 's390x-ffbuild-linux-gnu-strip'
+
+[host_machine]
+system = 'linux'
+cpu_family = 's390x'
+cpu = 's390x'
+endian = 'big'

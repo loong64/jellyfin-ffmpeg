@@ -4,8 +4,7 @@ SCRIPT_REPO="https://github.com/intel/libvpl.git"
 SCRIPT_COMMIT="d77f9195cf495b937631607333288fd917ae8939"
 
 ffbuild_enabled() {
-    [[ $TARGET == mac* ]] && return -1
-    [[ $TARGET == *arm64 ]] && return -1
+    [[ $TARGET != linux64 && $TARGET != win* ]] && return -1
     return 0
 }
 
@@ -34,7 +33,6 @@ ffbuild_configure() {
 }
 
 ffbuild_unconfigure() {
-    [[ $TARGET == mac* ]] && return 0
-    [[ $TARGET == *arm64 ]] && return 0
+    [[ $TARGET != linux64 && $TARGET != win* ]] && return 0
     echo --disable-libvpl
 }

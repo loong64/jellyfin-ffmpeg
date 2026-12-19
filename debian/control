@@ -38,7 +38,7 @@ Build-Depends:
 # --enable-libzvbi
  libzvbi-dev,
 # --enable-cuda-llvm
- clang:amd64,
+ clang:amd64 | clang,
 # --enable-opencl
  ocl-icd-opencl-dev,
 # used to detect libraries
@@ -49,7 +49,7 @@ Build-Depends:
  nasm
 
 Package: jellyfin-ffmpeg8
-Architecture: amd64 arm64
+Architecture: amd64 arm64 ppc64el s390x riscv64
 Multi-Arch: foreign
 Replaces: jellyfin-ffmpeg, jellyfin-ffmpeg5, jellyfin-ffmpeg6, jellyfin-ffmpeg7
 Conflicts: jellyfin-ffmpeg, jellyfin-ffmpeg5, jellyfin-ffmpeg6, jellyfin-ffmpeg7

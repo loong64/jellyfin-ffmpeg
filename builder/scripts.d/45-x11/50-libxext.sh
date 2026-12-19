@@ -4,6 +4,7 @@ SCRIPT_REPO="https://gitlab.freedesktop.org/xorg/lib/libxext.git"
 SCRIPT_COMMIT="2a694ba264ccdb205909909abfe8b136f9156ebe"
 
 ffbuild_enabled() {
+    [[ $TARGET == linuxs390x ]] && return -1
     [[ $TARGET != linux* ]] && return -1
     return 0
 }
@@ -25,7 +26,7 @@ ffbuild_dockerbuild() {
         --without-lint
     )
 
-    if [[ $TARGET == linuxarm64 ]]; then
+    if [[ $TARGET != linux64 ]]; then
         myconf+=(
             --disable-malloc0returnsnull
         )

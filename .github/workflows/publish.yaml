@@ -11,8 +11,8 @@ jobs:
     uses: ./.github/workflows/_meta.yaml
     with:
       distro: 'debian'
-      codenames: '["bookworm", "trixie"]'
-      architectures: '["amd64", "arm64"]'
+      codenames: '["trixie"]'
+      architectures: '["amd64", "arm64", "ppc64el", "s390x", "riscv64"]'
       release: true
     secrets:
       deploy-host: ${{ secrets.REPO_HOST }}
@@ -23,54 +23,24 @@ jobs:
     uses: ./.github/workflows/_meta.yaml
     with:
       distro: 'ubuntu'
-      codenames: '["jammy", "noble", "resolute"]'
-      architectures: '["amd64", "arm64"]'
+      codenames: '["resolute"]'
+      architectures: '["amd64", "arm64", "ppc64el", "s390x", "riscv64"]'
       release: true
     secrets:
       deploy-host: ${{ secrets.REPO_HOST }}
       deploy-user: ${{ secrets.REPO_USER }}
       deploy-key: ${{ secrets.REPO_KEY }}
-
-  # Disabled as clang is stable.
-  # build_publish_windows_portable:
-  #   uses: ./.github/workflows/_meta_portable.yaml
-  #   with:
-  #     os: 'windows'
-  #     architectures: '["win64"]'
-  #     release: true
-  #   secrets:
-  #     deploy-host: ${{ secrets.REPO_HOST }}
-  #     deploy-user: ${{ secrets.REPO_USER }}
-  #     deploy-key: ${{ secrets.REPO_KEY }}
-
-  build_publish_windows_clang_portable:
-      uses: ./.github/workflows/_meta_win_clang_portable.yaml
-      with:
-        release: true
-      secrets:
-        deploy-host: ${{ secrets.REPO_HOST }}
-        deploy-user: ${{ secrets.REPO_USER }}
-        deploy-key: ${{ secrets.REPO_KEY }}
 
   build_publish_linux_portable:
     uses: ./.github/workflows/_meta_portable.yaml
     with:
       os: 'linux'
-      architectures: '["amd64", "arm64"]'
+      architectures: '["amd64", "arm64", "ppc64le", "s390x", "riscv64"]'
       release: true
     secrets:
       deploy-host: ${{ secrets.REPO_HOST }}
       deploy-user: ${{ secrets.REPO_USER }}
       deploy-key: ${{ secrets.REPO_KEY }}
-
-  build_publish_mac_portable:
-      uses: ./.github/workflows/_meta_mac_portable.yaml
-      with:
-        release: true
-      secrets:
-        deploy-host: ${{ secrets.REPO_HOST }}
-        deploy-user: ${{ secrets.REPO_USER }}
-        deploy-key: ${{ secrets.REPO_KEY }}
 
   maintain_repository:
     name: Maintain Repository
@@ -83,10 +53,7 @@ jobs:
       max-parallel: 1
       matrix:
         arrays: [
-          {distro: 'debian', codename: 'bookworm'},
           {distro: 'debian', codename: 'trixie'},
-          {distro: 'ubuntu', codename: 'jammy'},
-          {distro: 'ubuntu', codename: 'noble'},
           {distro: 'ubuntu', codename: 'resolute'}
         ]
     steps:

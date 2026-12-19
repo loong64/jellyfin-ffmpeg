@@ -7,9 +7,15 @@ packages:
   - bookworm-arm64
   - trixie-amd64
   - trixie-arm64
+  - trixie-ppc64el
+  - trixie-s390x
+  - trixie-riscv64
   - jammy-amd64
   - jammy-arm64
   - noble-amd64
   - noble-arm64
   - resolute-amd64
   - resolute-arm64
+  - resolute-ppc64el
+  - resolute-s390x
+  - resolute-riscv64

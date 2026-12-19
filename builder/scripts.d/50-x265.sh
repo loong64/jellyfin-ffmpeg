@@ -33,6 +33,11 @@ ffbuild_dockerbuild() {
         )
     fi
 
+    # x265 leaks -march=rv64gcv into getauxval checks, which Zig rejects.
+    if [[ $TARGET == linuxriscv64 ]]; then
+        common_config+=(-DENABLE_RVV=OFF)
+    fi
+
     if [[ $TARGET != *32 ]]; then
         mkdir 8bit 10bit 12bit
         cmake "${common_config[@]}" -DHIGH_BIT_DEPTH=ON -DEXPORT_C_API=OFF -DENABLE_HDR10_PLUS=ON -DMAIN12=ON -S source -B 12bit &
@@ -76,6 +81,10 @@ EOF
     fi
 
     make install
+
+    if [[ $TARGET == linux* ]]; then
+        sed -i -E 's#/root/\.cache/zig/[^ ]*##g' "$FFBUILD_PREFIX"/lib/pkgconfig/x265.pc
+    fi
 
     if [[ $TARGET != mac* ]]; then
         echo "Libs.private: -lstdc++" >> "$FFBUILD_PREFIX"/lib/pkgconfig/x265.pc

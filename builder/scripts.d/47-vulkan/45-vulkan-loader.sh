@@ -25,6 +25,10 @@ ffbuild_dockerbuild() {
         -DVULKAN_SHIM_IMPERSONATE=ON ..
     make -j$(nproc)
     make install
+
+    if [[ $TARGET == linux* ]]; then
+        sed -i -E 's#/root/\.cache/zig/[^ ]*##g' "$FFBUILD_PREFIX"/lib/pkgconfig/vulkan.pc
+    fi
 }
 
 ffbuild_configure() {

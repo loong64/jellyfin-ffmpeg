@@ -24,6 +24,24 @@ prepare_extra_common() {
             CMAKE_TOOLCHAIN_OPT="-DCMAKE_TOOLCHAIN_FILE=${SOURCE_DIR}/toolchain-${ARCH}.cmake"
             MESON_CROSS_OPT="--cross-file=${SOURCE_DIR}/cross-${ARCH}.meson"
         ;;
+        'ppc64el')
+            CROSS_PREFIX_OPT="powerpc64le-linux-gnu-"
+            CROSS_OPT="--host=powerpc64le-linux-gnu CC=powerpc64le-linux-gnu-gcc CXX=powerpc64le-linux-gnu-g++"
+            CMAKE_TOOLCHAIN_OPT="-DCMAKE_TOOLCHAIN_FILE=${SOURCE_DIR}/toolchain-${ARCH}.cmake"
+            MESON_CROSS_OPT="--cross-file=${SOURCE_DIR}/cross-${ARCH}.meson"
+        ;;
+        's390x')
+            CROSS_PREFIX_OPT="s390x-linux-gnu-"
+            CROSS_OPT="--host=s390x-linux-gnu CC=s390x-linux-gnu-gcc CXX=s390x-linux-gnu-g++"
+            CMAKE_TOOLCHAIN_OPT="-DCMAKE_TOOLCHAIN_FILE=${SOURCE_DIR}/toolchain-${ARCH}.cmake"
+            MESON_CROSS_OPT="--cross-file=${SOURCE_DIR}/cross-${ARCH}.meson"
+        ;;
+        'riscv64')
+            CROSS_PREFIX_OPT="riscv64-linux-gnu-"
+            CROSS_OPT="--host=riscv64-linux-gnu CC=riscv64-linux-gnu-gcc CXX=riscv64-linux-gnu-g++"
+            CMAKE_TOOLCHAIN_OPT="-DCMAKE_TOOLCHAIN_FILE=${SOURCE_DIR}/toolchain-${ARCH}.cmake"
+            MESON_CROSS_OPT="--cross-file=${SOURCE_DIR}/cross-${ARCH}.meson"
+        ;;
     esac
 
     # ICONV
@@ -51,9 +69,14 @@ prepare_extra_common() {
     pushd ${SOURCE_DIR}
     git clone -b v1.3.2 --depth=1 https://github.com/madler/zlib.git
     pushd zlib
-    CROSS_PREFIX=${CROSS_PREFIX_OPT} ./configure \
-        --prefix=${TARGET_DIR} \
+    zlib_conf=(
+        --prefix=${TARGET_DIR}
         --shared
+    )
+    if [[ ${ARCH} == s390x ]]; then
+        zlib_conf+=(--disable-crcvx)
+    fi
+    CROSS_PREFIX=${CROSS_PREFIX_OPT} ./configure "${zlib_conf[@]}"
     make -j$(nproc) && make install && make install DESTDIR=${SOURCE_DIR}/zlib
     echo "zlib${TARGET_DIR}/lib/libz.so* usr/lib/jellyfin-ffmpeg/lib" >> ${DPKG_INSTALL_LIST}
     popd
@@ -200,7 +223,7 @@ prepare_extra_common() {
     # autotools: relax autoconf requirement to 2.69
     wget -q -O - https://github.com/xiph/theora/commit/3ae2669.patch | git apply
     ./autogen.sh
-    ./configure \
+    CFLAGS="${CFLAGS} -Wno-error=maybe-uninitialized" ./configure \
         ${CROSS_OPT} \
         --prefix=${TARGET_DIR} \
         --disable-{static,examples,extra-programs,oggtest,vorbistest,spec,doc} \
@@ -220,11 +243,21 @@ prepare_extra_common() {
     wget ${fftw3_link} -O fftw3.tar.gz
     tar xaf fftw3.tar.gz
     pushd fftw-${fftw3_ver}
-    if [ "${ARCH}" = "amd64" ]; then
-        fftw3_optimizations="--enable-sse2 --enable-avx --enable-avx-128-fma --enable-avx2 --enable-avx512"
-    else
-        fftw3_optimizations="--enable-neon"
-    fi
+    case ${ARCH} in
+        'amd64')
+            fftw3_optimizations="--enable-sse2 --enable-avx --enable-avx-128-fma --enable-avx2 --enable-avx512"
+        ;;
+        'arm64')
+            fftw3_optimizations="--enable-neon"
+        ;;
+        'ppc64el'|'s390x'|'riscv64')
+            curl --retry 10 -sSL -o config.guess https://github.com/cgitmirror/config/raw/refs/heads/master/config.guess
+            curl --retry 10 -sSL -o config.sub https://github.com/cgitmirror/config/raw/refs/heads/master/config.sub
+        ;;
+        *)
+            fftw3_optimizations=""
+        ;;
+    esac
     ./configure \
         ${CROSS_OPT} \
         --prefix=${TARGET_DIR} \
@@ -367,11 +400,23 @@ prepare_extra_common() {
     pushd ${SOURCE_DIR}
     git clone -b 2.24.1 --depth=1 https://github.com/intel/libva.git
     pushd libva
-    if [ "${ARCH}" = "arm64" ]; then
-        libva_drv_arch_path="/usr/lib/aarch64-linux-gnu/dri"
-    else
-        libva_drv_arch_path="/usr/lib/x86_64-linux-gnu/dri"
-    fi
+    case ${ARCH} in
+        'amd64')
+            libva_drv_arch_path="/usr/lib/x86_64-linux-gnu/dri"
+        ;;
+        'arm64')
+            libva_drv_arch_path="/usr/lib/aarch64-linux-gnu/dri"
+        ;;
+        'ppc64el')
+            libva_drv_arch_path="/usr/lib/powerpc64le-linux-gnu/dri"
+        ;;
+        's390x')
+            libva_drv_arch_path="/usr/lib/s390x-linux-gnu/dri"
+        ;;
+        'riscv64')
+            libva_drv_arch_path="/usr/lib/riscv64-linux-gnu/dri"
+        ;;
+    esac
     sed -i "s#secure_getenv(\"LIBVA_DRIVERS_PATH\")#\"/usr/lib/jellyfin-ffmpeg/lib/dri:${libva_drv_arch_path}:/usr/lib/dri:/usr/local/lib/dri\"#g" va/va.c
     sed -i "s#secure_getenv(\"LIBVA_DRIVER_NAME\")#secure_getenv(\"LIBVA_DRIVER_NAME_JELLYFIN\")#g" va/va.c
     ./autogen.sh
@@ -784,6 +829,62 @@ EOF
     export PKG_CONFIG_PATH=${PKG_CONFIG_PATH}:/usr/lib/aarch64-linux-gnu/pkgconfig
 }
 
+prepare_crossbuild_env_ubuntu_ports() {
+    local target_arch="${1}"
+    if [[ $( lsb_release -i -s ) == "Ubuntu" ]]; then
+        CODENAME="$( lsb_release -c -s )"
+        rm -f /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources
+        cat <<EOF > /etc/apt/sources.list.d/amd64.list
+deb [arch=amd64] ${UBUNTU_ARCHIVE_ADDR} ${CODENAME} main restricted universe multiverse
+deb [arch=amd64] ${UBUNTU_ARCHIVE_ADDR} ${CODENAME}-updates main restricted universe multiverse
+deb [arch=amd64] ${UBUNTU_ARCHIVE_ADDR} ${CODENAME}-backports main restricted universe multiverse
+deb [arch=amd64] ${UBUNTU_ARCHIVE_ADDR} ${CODENAME}-security main restricted universe multiverse
+EOF
+        cat <<EOF > /etc/apt/sources.list.d/${target_arch}.list
+deb [arch=${target_arch}] ${UBUNTU_PORTS_ADDR} ${CODENAME} main restricted universe multiverse
+deb [arch=${target_arch}] ${UBUNTU_PORTS_ADDR} ${CODENAME}-updates main restricted universe multiverse
+deb [arch=${target_arch}] ${UBUNTU_PORTS_ADDR} ${CODENAME}-backports main restricted universe multiverse
+deb [arch=${target_arch}] ${UBUNTU_PORTS_ADDR} ${CODENAME}-security main restricted universe multiverse
+EOF
+    fi
+}
+
+prepare_crossbuild_env_ppc64el() {
+    prepare_crossbuild_env_ubuntu_ports ppc64el
+    dpkg --add-architecture ppc64el
+    apt-get update && apt-get dist-upgrade -y
+    ln -fs /usr/share/zoneinfo/America/Toronto /etc/localtime
+    yes | apt-get install -y -o Dpkg::Options::="--force-overwrite" -o APT::Immediate-Configure=0 gcc-${GCC_VER}-source gcc-${GCC_VER}-powerpc64le-linux-gnu g++-${GCC_VER}-powerpc64le-linux-gnu libstdc++6-ppc64el-cross binutils-powerpc64le-linux-gnu bison flex libtool gdb sharutils netbase libmpc-dev libmpfr-dev systemtap-sdt-dev autogen expect chrpath zip libc6-dev:ppc64el linux-libc-dev:ppc64el libgcc-s1:ppc64el libstdc++6:ppc64el
+    for tool in {gcc,g++,gcc-ar,gcc-ranlib,gcc-nm}; do
+        ln -sf "/usr/bin/powerpc64le-linux-gnu-${tool}-${GCC_VER}" "/usr/bin/powerpc64le-linux-gnu-${tool}"
+    done
+    export PKG_CONFIG_PATH=${PKG_CONFIG_PATH}:/usr/lib/powerpc64le-linux-gnu/pkgconfig
+}
+
+prepare_crossbuild_env_s390x() {
+    prepare_crossbuild_env_ubuntu_ports s390x
+    dpkg --add-architecture s390x
+    apt-get update && apt-get dist-upgrade -y
+    ln -fs /usr/share/zoneinfo/America/Toronto /etc/localtime
+    yes | apt-get install -y -o Dpkg::Options::="--force-overwrite" -o APT::Immediate-Configure=0 gcc-${GCC_VER}-source gcc-${GCC_VER}-s390x-linux-gnu g++-${GCC_VER}-s390x-linux-gnu libstdc++6-s390x-cross binutils-s390x-linux-gnu bison flex libtool gdb sharutils netbase libmpc-dev libmpfr-dev systemtap-sdt-dev autogen expect chrpath zip libc6-dev:s390x linux-libc-dev:s390x libgcc-s1:s390x libstdc++6:s390x
+    for tool in {gcc,g++,gcc-ar,gcc-ranlib,gcc-nm}; do
+        ln -sf "/usr/bin/s390x-linux-gnu-${tool}-${GCC_VER}" "/usr/bin/s390x-linux-gnu-${tool}"
+    done
+    export PKG_CONFIG_PATH=${PKG_CONFIG_PATH}:/usr/lib/s390x-linux-gnu/pkgconfig
+}
+
+prepare_crossbuild_env_riscv64() {
+    prepare_crossbuild_env_ubuntu_ports riscv64
+    dpkg --add-architecture riscv64
+    apt-get update && apt-get dist-upgrade -y
+    ln -fs /usr/share/zoneinfo/America/Toronto /etc/localtime
+    yes | apt-get install -y -o Dpkg::Options::="--force-overwrite" -o APT::Immediate-Configure=0 gcc-${GCC_VER}-source gcc-${GCC_VER}-riscv64-linux-gnu g++-${GCC_VER}-riscv64-linux-gnu libstdc++6-riscv64-cross binutils-riscv64-linux-gnu bison flex libtool gdb sharutils netbase libmpc-dev libmpfr-dev systemtap-sdt-dev autogen expect chrpath zip libc6-dev:riscv64 linux-libc-dev:riscv64 libgcc-s1:riscv64 libstdc++6:riscv64
+    for tool in {gcc,g++,gcc-ar,gcc-ranlib,gcc-nm}; do
+        ln -sf "/usr/bin/riscv64-linux-gnu-${tool}-${GCC_VER}" "/usr/bin/riscv64-linux-gnu-${tool}"
+    done
+    export PKG_CONFIG_PATH=${PKG_CONFIG_PATH}:/usr/lib/riscv64-linux-gnu/pkgconfig
+}
+
 # Set the architecture-specific options
 case ${ARCH} in
     'amd64')
@@ -800,6 +901,27 @@ case ${ARCH} in
         CONFIG_SITE="/etc/dpkg-cross/cross-config.${ARCH}"
         DEP_ARCH_OPT="--host-arch arm64"
         BUILD_ARCH_OPT="-aarm64"
+    ;;
+    'ppc64el')
+        prepare_crossbuild_env_ppc64el
+        prepare_extra_common
+        CONFIG_SITE="/etc/dpkg-cross/cross-config.${ARCH}"
+        DEP_ARCH_OPT="--host-arch ppc64el"
+        BUILD_ARCH_OPT="-appc64el"
+    ;;
+    's390x')
+        prepare_crossbuild_env_s390x
+        prepare_extra_common
+        CONFIG_SITE="/etc/dpkg-cross/cross-config.${ARCH}"
+        DEP_ARCH_OPT="--host-arch s390x"
+        BUILD_ARCH_OPT="-as390x"
+    ;;
+    'riscv64')
+        prepare_crossbuild_env_riscv64
+        prepare_extra_common
+        CONFIG_SITE="/etc/dpkg-cross/cross-config.${ARCH}"
+        DEP_ARCH_OPT="--host-arch riscv64"
+        BUILD_ARCH_OPT="-ariscv64"
     ;;
 esac
 
