@@ -13,6 +13,9 @@ ffbuild_dockerbuild() {
     git-mini-clone "$SCRIPT_REPO" "$SCRIPT_COMMIT" rkmpp
     cd rkmpp
 
+    # The legacy VPU shim requires librockchip_mpp.so even for static builds.
+    sed -i '/^add_subdirectory(legacy)$/d' mpp/CMakeLists.txt
+
     mkdir rkmpp_build && cd rkmpp_build
 
     cmake -GNinja \
@@ -25,6 +28,7 @@ ffbuild_dockerbuild() {
     ninja -j$(nproc)
     ninja install
 
+    rm -f "$FFBUILD_PREFIX"/lib/pkgconfig/rockchip_vpu.pc
     echo "Libs.private: -lstdc++" >> "$FFBUILD_PREFIX"/lib/pkgconfig/rockchip_mpp.pc
 }
 
