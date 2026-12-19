@@ -43,6 +43,10 @@ jobs:
       - name: Install make and mmv
         run: sudo apt-get install make mmv
 
+      - name: Add swap for GCC LTO
+        if: matrix.release == 'trixie' && matrix.arch == 's390x'
+        run: bash .github/scripts/add-swap.sh
+
       - name: Build Linux
         run: ./build ${{ matrix.release }} ${{ matrix.arch }} dist
 

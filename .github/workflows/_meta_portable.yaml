@@ -50,6 +50,10 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Add swap for shaderc
+        if: inputs.os == 'linux' && matrix.arch == 'ppc64le'
+        run: bash .github/scripts/add-swap.sh
+
       - name: Build Portable
         run: ./build-${{ inputs.os }}-${{ matrix.arch }} ./dist
 
